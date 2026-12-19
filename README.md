@@ -1,16 +1,47 @@
 # Futbol base, formatiu?
 **Orientacions per a la reflexió i la millora** · Versió pilot 1.0
 
-Recurs complementari al llibre de David Paredes Calabuig. Web estàtica, autocontinguda, sense dependències externes.
+## Sobre el recurs
+
+**Futbol base, formatiu?** és un recurs digital complementari al llibre del mateix títol, de **David Paredes Calabuig**, una obra actualment en preparació editorial que reflexiona sobre el paper educatiu del futbol base i les condicions necessàries perquè els infants i adolescents aprenguin futbol i creixin a través de la seva pràctica.
+
+El llibre aborda, al llarg de dotze capítols, el projecte formatiu del club, la tasca del cos tècnic, la progressió dels aprenentatges, el valor educatiu de la competició, les oportunitats de participació, la comunicació, la convivència i el benestar dels futbolistes.
+
+L'aplicació neix especialment del **capítol 12, «Com podem saber si estem formant?»**, amb la voluntat de traslladar les reflexions i els instruments del llibre a la pràctica quotidiana dels clubs i escoles de futbol. Està previst que els lectors hi puguin accedir mitjançant un codi QR incorporat al llibre.
+
+## A qui s'adreça?
+
+| Perfil | Finalitat |
+| --- | --- |
+| **Club o escola de futbol** | Reflexionar sobre el projecte formatiu, l'organització, els criteris compartits i les condicions que fan possible la formació. |
+| **Entrenador/a** | Revisar la pròpia intervenció pedagògica, la planificació, les oportunitats d'aprenentatge i l'acompanyament dels futbolistes. |
+| **Coordinador/a** | Orientar el lideratge esportiu i pedagògic, el suport al cos tècnic i la coherència del treball entre equips i etapes. |
+
+## Què ofereix?
+
+A partir de les respostes, cada itinerari genera un **informe personalitzat d'orientacions formatives**, amb una representació gràfica dels àmbits, les pràctiques que convé consolidar, els aspectes que cal revisar, les evidències que es poden contrastar i les propostes de millora. L'informe també remet als capítols del llibre relacionats i permet concretar un pla d'actuació.
+
+La finalitat no és determinar si una entitat o un professional és formatiu mitjançant una nota, sinó facilitar la reflexió, identificar necessitats i orientar decisions de millora. Els instruments són d'elaboració pròpia, orientatius i no validats científicament; no constitueixen una certificació.
+
+El recurs està disponible en **català i castellà**, no requereix registre i processa les respostes al navegador, sense enviar-les a cap servidor. Els informes es poden imprimir o desar en PDF.
+
+**Del llibre a la pràctica:** reflexionar sobre què significa formar i identificar què podem fer per formar millor.
+
+[Accés a l'aplicació web (GitHub Pages)](https://warholsport.github.io/futbol-base-formatiu/)
+
+---
+
+## Informació tècnica
+
+Web estàtica, autocontinguda, sense dependències externes.
 
 ## Com obrir-la
 Obre `index.html` amb un navegador. Si el teu dispositiu restringeix els fitxers HTML locals, publica'l a GitHub Pages o utilitza un servidor local. Per generar un PDF, acaba l'itinerari, prem **Imprimeix / Desa en PDF** i selecciona la destinació PDF del navegador (si el dispositiu ho permet).
 
 ## Publicació a GitHub Pages
-1. Crea un repositori independent, per exemple `futbol-base-formatiu`.
-2. Puja `index.html`, `README.md` i `.nojekyll` a l'arrel de la branca `main`.
-3. A Settings → Pages → Build and deployment, tria Deploy from a branch, `main`, `/(root)` i desa.
-4. Confirma la URL publicada, prova els tres itineraris i només llavors crea el QR definitiu per al capítol 12. Si utilitzes una URL amb `?origen=qr`, podràs distingir l'origen quan configuris analítica (ara no es registra).
+1. Els fitxers `index.html`, `README.md` i `.nojekyll` són a l'arrel de la branca `main`.
+2. A Settings → Pages → Build and deployment, tria Deploy from a branch, `main`, `/(root)` i desa, si encara no està configurat.
+3. Confirma la URL publicada, prova els tres itineraris i només llavors crea el QR definitiu per al capítol 12. Si utilitzes una URL amb `?origen=qr`, podràs distingir l'origen quan configuris analítica (ara no es registra).
 
 ## Contingut
 - Club/escola: 15 àmbits basats en la rúbrica del capítol 12.
