@@ -1,5 +1,5 @@
 # Futbol base, formatiu?
-**Orientacions per a la reflexió i la millora** · Versió pilot 1.0
+**Orientacions per a la reflexió i la millora** · Versió pilot 1.1
 
 ## Sobre el recurs
 
@@ -30,6 +30,14 @@ El recurs està disponible en **català i castellà**, no requereix registre i p
 [Accés a l'aplicació web (GitHub Pages)](https://warholsport.github.io/futbol-base-formatiu/)
 
 ---
+
+## Novetats de la versió 1.1
+
+- Gràfic de teranyina per a tots els àmbits de cada perfil, també en el format d'impressió de l'informe.
+- Les respostes PO no tenen puntuació al gràfic.
+- Descriptors de resposta sense etiquetes de nivell durant el qüestionari, per afavorir una reflexió més centrada en les pràctiques habituals.
+- Reformulació de la pregunta 14 de club i ajust de les instruccions en els dos idiomes.
+- Comptador extern encara desactivat. Pendent de validació visual i del PDF en navegador real.
 
 ## Informació tècnica
 
