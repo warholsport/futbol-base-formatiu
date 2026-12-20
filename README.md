@@ -73,6 +73,15 @@ S'ha verificat la sintaxi JavaScript i la lògica dels tres itineraris amb DOM s
 - `firebase-client.js`: inicialització modular d'App Check amb Fraud Defense, sense Google Analytics. Les claus de configuració web són públiques; no incloure contrasenyes ni claus de comptes de servei.
 - `usage_events`: només event, profile, source i createdAt (timestamp de servidor). El perfil intern coord es transforma en coordinator.
 - La prova manual d'administrador genera una visita real de prova que apareix als totals. Els totals són esdeveniments, no persones úniques. El tauler limita la consulta a 2.000 registres i avisa si pot ser parcial.
-- Els dos interruptors públics continuen desactivats; no hi ha encara interfície de consentiment. Abans d'activar-los, cal implementar-la, revisar la informació de privacitat i retenció, verificar la configuració web copiada de les captures, i provar la integració en el domini publicat.
+- Els dos interruptors públics continuen desactivats; la interfície de consentiment és en prova, sense enviaments. Abans d'activar-los, cal validar-la, revisar la informació de privacitat i retenció, verificar la configuració web copiada de les captures, i provar la integració en el domini publicat.
 - Ordre de desplegament: fusionar el pilot; iniciar sessió a admin.html; registrar una visita de prova; comprovar Firestore i les mètriques d'App Check; provar que altres usuaris no poden llegir ni escriure; activar l'obligatorietat d'App Check per a Firestore; tornar a provar; només aleshores valorar regles de creació pública limitades i activar el comptador amb consentiment. App Check no elimina tots els abusos ni garanteix comptatges exactes. Mantenir Spark i revisar quotes.
 - No s'han executat encara proves de navegador real ni d'accés a Firebase.
+
+
+## Revisió de privacitat i consentiment (pilot, desembre de 2026)
+
+- El comptador públic continua desactivat a index.html i firebase-client.js. Les regles de Firestore en producció encara restringeixen la creació i la lectura al compte administrador.
+- La interfície de consentiment bilingüe es pot provar afegint `?privacitat=prova` a l'URL de la versió de prova. No envia dades. Acceptar i rebutjar són opcions equivalents; l'elecció només dura fins que es recarrega o es tanca la pàgina. Es pot modificar des de Privacitat.
+- L'avís diferencia el contingut local dels qüestionaris dels esdeveniments d'ús previstos i dels registres tècnics dels proveïdors. No es compten persones úniques.
+- Criteri de retenció proposat: 12 mesos per als esdeveniments individuals, després supressió i conservació de totals agregats anònims. Encara no s'ha implantat el procediment; no s'ha habilitat facturació ni TTL.
+- Abans d'activar el comptador: confirmar contacte privat del responsable, informació sobre drets i transferències, lloc de tractament, procediment de retenció, controls d'abús i quotes; adaptar i provar les regles; verificar que la retirada del consentiment bloqueja també les escriptures pendents d'App Check i que no hi ha renovacions tècniques innecessàries; validar en navegadors reals i amb la URL QR. No considerar aquesta revisió una auditoria jurídica ni una prova d'integració real.
