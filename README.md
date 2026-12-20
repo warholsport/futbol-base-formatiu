@@ -41,7 +41,7 @@ El recurs està disponible en **català i castellà**, no requereix registre i p
 
 ## Informació tècnica
 
-Web estàtica, autocontinguda, sense dependències externes.
+Web estàtica. Els qüestionaris són autocontinguts; el tauler privat de prova utilitza el SDK web de Firebase.
 
 ## Com obrir-la
 Obre `index.html` amb un navegador. Si el teu dispositiu restringeix els fitxers HTML locals, publica'l a GitHub Pages o utilitza un servidor local. Per generar un PDF, acaba l'itinerari, prem **Imprimeix / Desa en PDF** i selecciona la destinació PDF del navegador (si el dispositiu ho permet).
@@ -59,10 +59,20 @@ Obre `index.html` amb un navegador. Si el teu dispositiu restringeix els fitxers
 - No hi ha nota global ni certificació. Els instruments són orientatius, no validats científicament.
 
 ## Privacitat
-No hi ha compte, formularis remots, analítica, cookies de seguiment ni biblioteques externes. El desament al navegador és voluntari (`localStorage`, clau `futbol-formatiu-v1`). Sense desament, les respostes són a la memòria de la pàgina. Es poden eliminar totes des de Privacitat. L'allotjament web pot tenir registres tècnics d'accés propis. Els PDFs que es guardin són fitxers locals independents.
+Els visitants no necessiten compte. El comptador públic és desactivat. El tauler privat utilitza Firebase Authentication, Firestore i Fraud Defense; no rep respostes dels qüestionaris. El desament al navegador és voluntari (`localStorage`, clau `futbol-formatiu-v1`). Sense desament, les respostes són a la memòria de la pàgina. Es poden eliminar totes des de Privacitat. L'allotjament web pot tenir registres tècnics d'accés propis. Els PDFs que es guardin són fitxers locals independents.
 
 ## Comptador futur (desactivat)
-El codi inclou la funció buida `usageEvent(name,profile)`, cridada en accedir, començar un itinerari i generar un informe. No envia res. Quan es configuri el servei extern, limitar els esdeveniments a comptatges d'ús (`page_view`, `start`, `report_generated` i, si escau, perfil i origen del QR). Mai transmetre respostes, nivells, plans ni textos lliures. Revisar la configuració de consentiment i la informació de privacitat abans d'activar el servei. No posar credencials privades al repositori públic. Per a GA4 s'utilitza l'identificador de mesurament `G-...`, no el correu de Gmail. Firebase Analytics es pot vincular a GA4; per a un comptador públic, valorar un servei de comptatge o una implementació de base de dades amb controls d'abús i permisos segurs.
+El codi inclou la funció `usageEvent(name,profile)`, protegida per dos interruptors desactivats i una condició de consentiment, cridada en accedir, començar un itinerari i generar un informe. No envia res. Quan es configuri el servei extern, limitar els esdeveniments a comptatges d'ús (`page_view`, `start`, `report_generated` i, si escau, perfil i origen del QR). Mai transmetre respostes, nivells, plans ni textos lliures. Revisar la configuració de consentiment i la informació de privacitat abans d'activar el servei. No posar credencials privades al repositori públic. Per a GA4 s'utilitza l'identificador de mesurament `G-...`, no el correu de Gmail. Firebase Analytics es pot vincular a GA4; per a un comptador públic, valorar un servei de comptatge o una implementació de base de dades amb controls d'abús i permisos segurs.
 
 ## Validació de la versió pilot
-S'ha verificat la sintaxi JavaScript i la lògica dels tres itineraris amb DOM simulat, les 39 respostes, la conservació en canviar d'idioma, els informes, la crida d'impressió, el desament i l'esborrament local. Cal validar visualment la web i la impressió en navegadors reals i fer una prova pilot amb els tres perfils abans de l'edició impresa. El codi és al repositori; cal activar i verificar GitHub Pages. No s'ha activat cap comptador.
+S'ha verificat la sintaxi JavaScript i la lògica dels tres itineraris amb DOM simulat, les 39 respostes, la conservació en canviar d'idioma, els informes, la crida d'impressió, el desament i l'esborrament local. Cal validar visualment la web i la impressió en navegadors reals i fer una prova pilot amb els tres perfils abans de l'edició impresa. El codi és al repositori; cal activar i verificar GitHub Pages. No s'ha activat el comptador públic.
+
+
+## Pilot Firebase i tauler privat (pendent de validació)
+- `admin.html`: identificació per correu i contrasenya, comprovació del UID autoritzat i lectura restringida per les regles de Firestore. La pàgina és pública com a fitxer estàtic; les dades no ho són.
+- `firebase-client.js`: inicialització modular d'App Check amb Fraud Defense, sense Google Analytics. Les claus de configuració web són públiques; no incloure contrasenyes ni claus de comptes de servei.
+- `usage_events`: només event, profile, source i createdAt (timestamp de servidor). El perfil intern coord es transforma en coordinator.
+- La prova manual d'administrador genera una visita real de prova que apareix als totals. Els totals són esdeveniments, no persones úniques. El tauler limita la consulta a 2.000 registres i avisa si pot ser parcial.
+- Els dos interruptors públics continuen desactivats; no hi ha encara interfície de consentiment. Abans d'activar-los, cal implementar-la, revisar la informació de privacitat i retenció, verificar la configuració web copiada de les captures, i provar la integració en el domini publicat.
+- Ordre de desplegament: fusionar el pilot; iniciar sessió a admin.html; registrar una visita de prova; comprovar Firestore i les mètriques d'App Check; provar que altres usuaris no poden llegir ni escriure; activar l'obligatorietat d'App Check per a Firestore; tornar a provar; només aleshores valorar regles de creació pública limitades i activar el comptador amb consentiment. App Check no elimina tots els abusos ni garanteix comptatges exactes. Mantenir Spark i revisar quotes.
+- No s'han executat encara proves de navegador real ni d'accés a Firebase.
