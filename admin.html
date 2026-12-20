@@ -5,21 +5,58 @@
 <p><a href="./">← Tornar a l'aplicació</a></p><p id="status" role="status" aria-live="polite">Carregant la connexió segura…</p>
 <section id="login"><h2>Accés restringit</h2><form id="form"><label>Correu electrònic<input id="email" type="email" autocomplete="username" required></label><label>Contrasenya<input id="password" type="password" autocomplete="current-password" required></label><button id="submit" disabled>Inicia sessió</button></form></section>
 <div id="dashboard" hidden><section><button id="refresh">Actualitza</button><button id="logout">Tanca sessió</button><label>Període <select id="period"><option value="30">Darrers 30 dies</option><option value="90">Darrers 90 dies</option><option value="365">Darrer any</option></select></label><p class="muted">Comptatge d'esdeveniments, no de persones úniques. Generar un informe no implica haver desat un PDF. Les dades de prova també es compten.</p></section>
-<div class="grid" id="tiles"></div><section><h2>Informes per perfil</h2><div id="profiles"></div></section><section><h2>Evolució dels accessos per dia (UTC)</h2><div id="trend"></div></section><section><h2>Prova de connexió</h2><p>Genera un registre de prova amb el teu compte. No activa el comptador públic.</p><button id="test">Registra una visita de prova</button></section></div></main>
+<div class="grid" id="tiles"></div><section><h2>Informes per perfil</h2><div id="profiles"></div></section><section><h2>Evolució dels accessos per dia (UTC)</h2><div id="trend"></div></section><section><h2>Arxiu estadístic agregat</h2><p class="muted">Exporta recomptes mensuals per esdeveniment, perfil i origen, sense identificadors ni dates individuals. Selecciona un mes complet en UTC. Els registres de prova també es compten. Exportar no elimina dades.</p><label>Mes (UTC) <input type="month" id="archiveMonth"></label><button id="archive">Exporta CSV del mes</button><p class="muted" id="archiveStatus" role="status" aria-live="polite"></p></section><section><h2>Prova de connexió</h2><p>Genera un registre de prova amb el teu compte. No activa el comptador públic.</p><button id="test">Registra una visita de prova</button></section></div></main>
 <script type="module">
 const $=id=>document.getElementById(id);
 const status=t=>{$('status').textContent=t};
 try {
 const {auth,db,ADMIN_UID,recordUsage}=await import('./firebase-client.js');
 const {signInWithEmailAndPassword,signOut,onAuthStateChanged,setPersistence,browserSessionPersistence}=await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js');
-const {collection,query,where,orderBy,limit,getDocsFromServer,Timestamp}=await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js');
+const {collection,query,where,orderBy,limit,startAfter,getDocsFromServer,Timestamp}=await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js');
 await setPersistence(auth,browserSessionPersistence);
 let generation=0;
+let archiveBusy=false;
+$('archiveMonth').max=new Date(Date.UTC(new Date().getUTCFullYear(),new Date().getUTCMonth()-1,1)).toISOString().slice(0,7);
+$('archiveMonth').value=$('archiveMonth').max;
 function clear(){for(const id of ['tiles','profiles','trend']) $(id).replaceChildren();}
 function tile(label,n){const d=document.createElement('div');d.className='tile';const b=document.createElement('strong');b.textContent=n.toLocaleString('ca');d.append(b,document.createTextNode(label));$('tiles').append(d);}
 function bars(id,rows){const root=$(id);root.replaceChildren();if(!rows.length){root.textContent='Sense registres en aquest període.';return;}const max=Math.max(1,...rows.map(r=>r[1]));for(const [label,n] of rows){const row=document.createElement('div');row.className='row';const a=document.createElement('span');a.textContent=label;const bar=document.createElement('div');bar.className='bar';const fill=document.createElement('span');fill.style.width=(100*n/max)+'%';bar.append(fill);const v=document.createElement('span');v.textContent=n;row.append(a,bar,v);root.append(row);}}
 async function refresh(){if(auth.currentUser?.uid!==ADMIN_UID)return;const ticket=++generation;clear();status('Consultant Firestore…');$('refresh').disabled=true;try{const from=Timestamp.fromMillis(Date.now()-Number($('period').value)*86400000);const snap=await getDocsFromServer(query(collection(db,'usage_events'),where('createdAt','>=',from),orderBy('createdAt','desc'),limit(2000)));if(ticket!==generation||auth.currentUser?.uid!==ADMIN_UID)return;const events=snap.docs.map(d=>d.data());const count=(name,source)=>events.filter(e=>e.event===name&&(!source||e.source===source)).length;tile('Visites',count('page_view'));tile('Accessos QR',count('page_view','qr'));tile('Inicis',count('start'));tile('Informes generats',count('report_generated'));bars('profiles',[['Club / escola','club'],['Entrenador/a','coach'],['Coordinador/a','coordinator']].map(([l,p])=>[l,events.filter(e=>e.event==='report_generated'&&e.profile===p).length]));const days=new Map();for(const e of events){if(e.event!=='page_view'||!e.createdAt?.toDate)continue;const d=e.createdAt.toDate().toISOString().slice(0,10);days.set(d,(days.get(d)||0)+1);}bars('trend',[...days].sort((a,b)=>a[0].localeCompare(b[0])));status(snap.size===2000?'Mostra limitada als 2.000 registres més recents: els totals poden ser parcials.':'Dades actualitzades · '+snap.size+' registres del període.');}catch(e){if(ticket===generation)status('No s’han pogut consultar les dades. Revisa la connexió, App Check i les regles de Firestore.');}finally{if(ticket===generation)$('refresh').disabled=false;}}
-onAuthStateChanged(auth,async user=>{generation++;clear();$('refresh').disabled=false;$('dashboard').hidden=true;$('login').hidden=false;$('submit').disabled=false;if(user&&user.uid!==ADMIN_UID){await signOut(auth);status('Compte no autoritzat.');return;}if(user){$('dashboard').hidden=false;$('login').hidden=true;await refresh();}else status('Identifica’t amb el compte autoritzat.');});
+async function archiveMonth(){
+ if(archiveBusy||auth.currentUser?.uid!==ADMIN_UID)return;
+ const month=$('archiveMonth').value;
+ if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)||month>$('archiveMonth').max){$('archiveStatus').textContent='Selecciona un mes complet anterior a l’actual.';return;}
+ const from=new Date(month+'-01T00:00:00.000Z');
+ const until=new Date(Date.UTC(from.getUTCFullYear(),from.getUTCMonth()+1,1));
+ const owner=auth.currentUser;const groups=new Map();let total=0,last=null;
+ archiveBusy=true;$('archive').disabled=true;$('archiveStatus').textContent='Comptant els registres del mes…';
+ try{
+  for(;;){
+   if(auth.currentUser!==owner||owner.uid!==ADMIN_UID)throw Error('session');
+   const constraints=[where('createdAt','>=',Timestamp.fromDate(from)),where('createdAt','<',Timestamp.fromDate(until)),orderBy('createdAt','asc')];
+   if(last)constraints.push(startAfter(last));
+   constraints.push(limit(1000));
+   const snap=await getDocsFromServer(query(collection(db,'usage_events'),...constraints));
+   if(auth.currentUser!==owner||owner.uid!==ADMIN_UID)throw Error('session');
+   for(const doc of snap.docs){
+    const e=doc.data();
+    if(!['page_view','start','report_generated'].includes(e.event)||!['none','club','coach','coordinator'].includes(e.profile)||!['qr','web'].includes(e.source))throw Error('invalid');
+    const key=[e.event,e.profile,e.source].join(',');
+    groups.set(key,(groups.get(key)||0)+1);total++;
+   }
+   if(snap.size<1000)break;
+   if(total>=20000)throw Error('limit');
+   last=snap.docs[snap.docs.length-1];
+  }
+  const lines=['month_utc,event,profile,source,count',...[...groups.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([k,n])=>month+','+k+','+n)];
+  const blob=new Blob([lines.join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'});
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='futbol-formatiu-'+month+'-agregats.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  $('archiveStatus').textContent='CSV exportat: '+total+' esdeveniments comptats. No s’ha eliminat cap registre.';
+ }catch(e){$('archiveStatus').textContent='No s’ha exportat el mes complet. Revisa la sessió, les quotes i la connexió. El límit de seguretat és de 20.000 registres per intent; no es generen arxius parcials.';}
+ finally{archiveBusy=false;$('archive').disabled=false;}
+}
+$('archive').onclick=archiveMonth;
+onAuthStateChanged(auth,async user=>{generation++;clear();$('archiveStatus').textContent='';$('refresh').disabled=false;$('dashboard').hidden=true;$('login').hidden=false;$('submit').disabled=false;if(user&&user.uid!==ADMIN_UID){await signOut(auth);status('Compte no autoritzat.');return;}if(user){$('dashboard').hidden=false;$('login').hidden=true;await refresh();}else status('Identifica’t amb el compte autoritzat.');});
 $('form').addEventListener('submit',async e=>{e.preventDefault();$('submit').disabled=true;try{await signInWithEmailAndPassword(auth,$('email').value,$('password').value);}catch{status('No s’ha pogut iniciar sessió. Comprova les credencials i la connexió.');}finally{$('password').value='';$('submit').disabled=false;}});
 $('refresh').onclick=refresh;$('period').onchange=refresh;$('logout').onclick=()=>signOut(auth);$('test').onclick=async()=>{$('test').disabled=true;try{if(await recordUsage('page_view','none','web',true))await refresh();else status('Prova no autoritzada.');}catch{status('La prova ha fallat. Revisa App Check i les regles.');}finally{$('test').disabled=false;}};
 }catch(e){status('No s’ha pogut inicialitzar Firebase. Comprova la connexió i la configuració.');}
