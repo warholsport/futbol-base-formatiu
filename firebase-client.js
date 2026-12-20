@@ -16,18 +16,35 @@ export const ADMIN_UID = '7DWM4C4QmEgGKSHMnxDCKSfFm0K2';
 const app = initializeApp(config);
 export const appCheck = initializeAppCheck(app, {
  provider: new ReCaptchaEnterpriseProvider('6LfbK0wuAAAAABrsm3_ydeoVSwPifQd3KYyU1OXm'),
- isTokenAutoRefreshEnabled: true
+isTokenAutoRefreshEnabled: false
 });
 export const db = getFirestore(app);
 export const auth = getAuth(app);
-export async function recordUsage(event, profile='none', source='web', test=false) {
- if (!PUBLIC_USAGE_ENABLED && !(test && auth.currentUser?.uid === ADMIN_UID)) return false;
- if (!['page_view','start','report_generated'].includes(event)) return false;
- profile = profile === 'coord' ? 'coordinator' : profile;
- if (event === 'page_view') profile = 'none';
- else if (!['club','coach','coordinator'].includes(profile)) return false;
- if (!['qr','web'].includes(source)) return false;
- await getToken(appCheck);
- await addDoc(collection(db,'usage_events'),{event,profile,source,createdAt:serverTimestamp()});
- return true;
+export async function recordUsage(event, profile='none', source='web', test=false, maySend=null) {
+  const allowed = () => test
+    ? auth.currentUser?.uid === ADMIN_UID
+    : PUBLIC_USAGE_ENABLED && typeof maySend === 'function' && maySend() === true;
+
+  if (!allowed()) return false;
+  if (!['page_view','start','report_generated'].includes(event)) return false;
+
+  profile = profile === 'coord' ? 'coordinator' : profile;
+
+  if (event === 'page_view') profile = 'none';
+  else if (!['club','coach','coordinator'].includes(profile)) return false;
+
+  if (!['qr','web'].includes(source)) return false;
+
+  await getToken(appCheck);
+
+  if (!allowed()) return false;
+
+  await addDoc(collection(db,'usage_events'), {
+    event,
+    profile,
+    source,
+    createdAt: serverTimestamp()
+  });
+
+  return true;
 }
